@@ -1,7 +1,6 @@
 import SwiftUI
 import AVFoundation
 import UIKit
-import Observation
 
 // MARK: - Scanner View
 
@@ -125,11 +124,11 @@ struct ScannerView: View {
         }
         .onDisappear {
             stopSession()
+        }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .background {
                 hasScannedSinceOpen = false
             }
-        }
         }
         .sheet(isPresented: $showHistory) {
             ScanHistorySheet(store: historyStore)
@@ -210,7 +209,6 @@ struct ScannerView: View {
         }
         coordinator = coord
 
-        let session = self.session
         session.beginConfiguration()
         session.sessionPreset = .high
 
@@ -244,7 +242,6 @@ struct ScannerView: View {
 
     private func startScanning() {
         isScanning = true
-        let session = self.session
         if !session.isRunning {
             session.startRunning()
         }
@@ -252,7 +249,6 @@ struct ScannerView: View {
 
     private func stopSession() {
         isScanning = false
-        let session = self.session
         if session.isRunning {
             session.stopRunning()
         }

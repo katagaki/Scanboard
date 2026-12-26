@@ -1,6 +1,3 @@
-// ContentView.swift
-// Routes between setup (camera not authorized) and scanner.
-
 import SwiftUI
 import AVFoundation
 

@@ -33,10 +33,4 @@ enum LiveActivityManager {
             }
         }
     }
-
-    static func endAllActivities() async {
-        for activity in Activity<ScanboardActivityAttributes>.activities {
-            await activity.end(nil, dismissalPolicy: .immediate)
-        }
-    }
 }

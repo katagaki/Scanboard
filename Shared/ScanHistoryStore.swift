@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import SwiftUI
 
 @MainActor
 @Observable
@@ -20,8 +19,8 @@ final class ScanHistoryStore {
 
     private let kvStore = NSUbiquitousKeyValueStore.default
 
-        items = SharedScanStore.load()
     private init() {
+        items = SharedScanStore.load()
         mergeFromCloud()
         NotificationCenter.default.addObserver(
             self,
@@ -73,8 +72,8 @@ final class ScanHistoryStore {
     /// arrives (initial sync, or another device writing concurrently).
     /// Instead, union the two copies by id — newer date wins — and drop
     /// anything either side has deleted.
-        var cloudTombstones: [UUID: Date] = [:]
     private func mergeFromCloud() {
+        var cloudTombstones: [UUID: Date] = [:]
         if let data = kvStore.data(forKey: Self.tombstonesKey),
            let decoded = try? JSONDecoder().decode([UUID: Date].self, from: data) {
             cloudTombstones = decoded

@@ -1,6 +1,3 @@
-// SetupFlowView.swift
-// Camera permission setup and Live Activity instructions.
-
 import SwiftUI
 import AVFoundation
 
@@ -30,7 +27,6 @@ struct SetupFlowView: View {
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     } else {
                         StepsView(
-                            cameraAuthorized: cameraAuthorized,
                             cameraDenied: cameraDenied,
                             requestCamera: requestCamera,
                             openSettings: openSettings
@@ -108,7 +104,6 @@ private struct HeaderView: View {
 // MARK: - Steps
 
 private struct StepsView: View {
-    let cameraAuthorized: Bool
     let cameraDenied: Bool
     let requestCamera: () -> Void
     let openSettings: () -> Void
@@ -120,8 +115,7 @@ private struct StepsView: View {
             StepCard(
                 title: "Onboarding.AllowCameraAccess",
                 description: "Onboarding.CameraAccessDescription",
-                isComplete: cameraAuthorized,
-                action: cameraAuthorized ? nil : (cameraDenied ? openSettings : requestCamera),
+                action: cameraDenied ? openSettings : requestCamera,
                 actionLabel: cameraDenied ? "Onboarding.OpenSettings" : "Onboarding.GrantCameraAccess"
             )
         }
@@ -133,8 +127,7 @@ private struct StepsView: View {
 private struct StepCard: View {
     let title: LocalizedStringKey
     let description: LocalizedStringKey
-    let isComplete: Bool
-    let action: (() -> Void)?
+    let action: () -> Void
     let actionLabel: LocalizedStringKey
 
     var body: some View {
@@ -146,7 +139,7 @@ private struct StepCard: View {
 
                 Spacer()
 
-                StatusBadge(isComplete: isComplete)
+                StatusBadge()
             }
             .padding(16)
 
@@ -159,15 +152,13 @@ private struct StepCard: View {
                     .lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)
 
-                if let action = action, !isComplete {
-                    Button(action: action) {
-                        Text(actionLabel)
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
-                            .background(Color.accentColor, in: .rect(cornerRadius: 6))
-                    }
+                Button(action: action) {
+                    Text(actionLabel)
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(Color.accentColor, in: .rect(cornerRadius: 6))
                 }
             }
             .padding(16)
@@ -175,10 +166,7 @@ private struct StepCard: View {
         .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 10))
         .overlay {
             RoundedRectangle(cornerRadius: 10)
-                .stroke(
-                    isComplete ? Color.accentColor.opacity(0.4) : Color(.separator),
-                    lineWidth: 1
-                )
+                .stroke(Color(.separator), lineWidth: 1)
         }
     }
 }
@@ -186,19 +174,16 @@ private struct StepCard: View {
 // MARK: - Status Badge
 
 private struct StatusBadge: View {
-    let isComplete: Bool
-
     var body: some View {
         HStack(spacing: 5) {
-            Image(systemName: isComplete ? "checkmark" : "circle")
+            Image(systemName: "circle")
                 .font(.system(size: 10, weight: .bold))
-            Text(isComplete ? "Onboarding.Done" : "Onboarding.Pending")
+            Text("Onboarding.Pending")
                 .font(.system(size: 10, weight: .bold))
         }
-        .foregroundColor(isComplete ? Color.accentColor : Color(.tertiaryLabel))
+        .foregroundColor(Color(.tertiaryLabel))
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background(isComplete ? Color.accentColor.opacity(0.1) : Color.clear, in: .rect(cornerRadius: 4))
     }
 }
 

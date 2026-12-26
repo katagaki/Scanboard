@@ -1,17 +1,14 @@
 import SwiftUI
 import AVFoundation
 import AVKit
-import LockedCameraCapture
 import UIKit
 
 struct CaptureView: View {
 
-    let captureSession: LockedCameraCaptureSession
-
-    @State private var scanID = 0
     @State private var avSession = AVCaptureSession()
     @State private var coordinator: CaptureCoordinator?
     @State private var scannedValue: String?
+    @State private var scanID = 0
 
     var body: some View {
         ZStack {
@@ -47,15 +44,15 @@ struct CaptureView: View {
                     .padding(.bottom, 48)
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.35), value: scannedValue)
         .task(id: scanID) {
             guard scannedValue != nil else { return }
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
             scannedValue = nil
         }
-            }
-        }
-        .animation(.spring(response: 0.35), value: scannedValue)
         .onCameraCaptureEvent { event in
             if event.phase == .ended {
                 // Camera Control button pressed — no-op for barcode scanner
@@ -75,10 +72,10 @@ struct CaptureView: View {
         guard coordinator == nil else { return }
 
         let coord = CaptureCoordinator { value in
-            scanID += 1
             UIPasteboard.general.string = value
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             scannedValue = value
+            scanID += 1
         }
         coordinator = coord
 

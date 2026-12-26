@@ -1,7 +1,6 @@
 import SwiftUI
 import WidgetKit
 import ActivityKit
-import AppIntents
 
 @main
 struct ScanboardWidgetBundle: WidgetBundle {

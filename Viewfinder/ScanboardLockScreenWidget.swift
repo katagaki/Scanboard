@@ -1,6 +1,5 @@
 import SwiftUI
 import WidgetKit
-import AppIntents
 
 struct ScanboardLockScreenWidget: Widget {
     var body: some WidgetConfiguration {
