@@ -40,26 +40,18 @@ final class ScanHistoryStore {
         // the same id means a later cloud merge sees it as the same item.
         if let first = items.first, first.value == value {
             items[0] = ScanHistoryItem(id: first.id, value: value)
-            saveToCloud()
+            mergeFromCloud()
             return
         }
         let item = ScanHistoryItem(value: value)
         items.insert(item, at: 0)
-        saveToCloud()
-    }
-
-    func delete(at offsets: IndexSet) {
-        for index in offsets {
-            tombstones[items[index].id] = Date()
-        }
-        items.remove(atOffsets: offsets)
-        saveToCloud()
+        mergeFromCloud()
     }
 
     func deleteItem(_ item: ScanHistoryItem) {
         tombstones[item.id] = Date()
         items.removeAll { $0.id == item.id }
-        saveToCloud()
+        mergeFromCloud()
     }
 
     // MARK: - Persistence
@@ -81,10 +73,12 @@ final class ScanHistoryStore {
     /// arrives (initial sync, or another device writing concurrently).
     /// Instead, union the two copies by id — newer date wins — and drop
     /// anything either side has deleted.
+        var cloudTombstones: [UUID: Date] = [:]
     private func mergeFromCloud() {
         if let data = kvStore.data(forKey: Self.tombstonesKey),
-           let cloudTombstones = try? JSONDecoder().decode([UUID: Date].self, from: data) {
-            tombstones.merge(cloudTombstones) { max($0, $1) }
+           let decoded = try? JSONDecoder().decode([UUID: Date].self, from: data) {
+            cloudTombstones = decoded
+            tombstones.merge(decoded) { max($0, $1) }
         }
 
         var cloudItems: [ScanHistoryItem] = []
@@ -103,7 +97,7 @@ final class ScanHistoryStore {
 
         // Write back only if the merge changed anything relative to the cloud
         // copy, so devices converge without ping-ponging notifications.
-        if items != cloudItems {
+        if items != cloudItems || tombstones != cloudTombstones {
             saveToCloud()
         }
     }
