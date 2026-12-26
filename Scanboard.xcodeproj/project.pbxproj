@@ -54,7 +54,7 @@
 		E4CC10152F65A20000C48093 /* Embed ExtensionKit Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = "";
+			dstPath = "$(EXTENSIONS_FOLDER_PATH)";
 			dstSubfolderSpec = 16;
 			files = (
 				E4CC10012F65A00000C48093 /* Camera Capture.appex in Embed ExtensionKit Extensions */,
