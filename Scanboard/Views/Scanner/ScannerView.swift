@@ -125,6 +125,11 @@ struct ScannerView: View {
         }
         .onDisappear {
             stopSession()
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .background {
+                hasScannedSinceOpen = false
+            }
+        }
         }
         .sheet(isPresented: $showHistory) {
             ScanHistorySheet(store: historyStore)
