@@ -276,8 +276,8 @@ private final class ScannerCoordinator: NSObject, AVCaptureMetadataOutputObjects
         didOutput metadataObjects: [AVMetadataObject],
         from connection: AVCaptureConnection
     ) {
-        guard let obj = metadataObjects.first as? AVMetadataMachineReadableCodeObject,
-              let value = obj.stringValue, !value.isEmpty else { return }
+        let values = metadataObjects.compactMap { ($0 as? AVMetadataMachineReadableCodeObject)?.stringValue }
+        guard let value = values.first(where: { !$0.isEmpty }) else { return }
         guard value != lastScannedValue else { return }
 
         lastScannedValue = value
