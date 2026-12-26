@@ -1,10 +1,4 @@
-//
-//  ScanboardApp.swift
-//  Scanboard
-//
-//  Created by シン・ジャスティン on 2026/03/13.
-//
-
+import AVFoundation
 import SwiftUI
 
 @main
@@ -34,7 +28,7 @@ struct ScanboardApp: App {
             ContentView(showScanner: $showScanner, openedFromKeyboard: openedFromKeyboard)
                 .onOpenURL { url in
                     if url.scheme == "scanboard" && url.host == "scan" {
-                        showScanner = true
+                        showScanner = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
                         openedFromKeyboard = true
                     }
                 }
