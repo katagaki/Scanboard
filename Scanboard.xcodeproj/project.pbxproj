@@ -109,6 +109,8 @@
 		E4CC10142F65A10000C48093 /* Exceptions for "Shared" folder in "Camera Capture" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				InfoPlist.xcstrings,
+				Localizable.xcstrings,
 				OpenScannerIntent.swift,
 			);
 			target = E4CC10082F65A00000C48093 /* Camera Capture */;
