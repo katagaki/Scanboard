@@ -20,6 +20,7 @@ final class ScanHistoryStore {
 
     private let kvStore = NSUbiquitousKeyValueStore.default
 
+        items = SharedScanStore.load()
     private init() {
         mergeFromCloud()
         NotificationCenter.default.addObserver(
